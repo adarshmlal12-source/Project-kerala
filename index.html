@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PROJECT KERALA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial;
+    }
+    #title {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      color: white;
+      background: #123b2c;
+      padding: 12px;
+      border-radius: 10px;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+<div id="title">
+  PROJECT KERALA<br>
+  Open World Demo
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+
+const camera = new THREE.PerspectiveCamera(
+  70, innerWidth/innerHeight, 0.1, 500
+);
+
+const renderer = new THREE.WebGLRenderer();
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x447744, 2));
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(300,300),
+  new THREE.MeshStandardMaterial({color:0x4b963e})
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+// Kerala road
+const road = new THREE.Mesh(
+  new THREE.PlaneGeometry(12,300),
+  new THREE.MeshStandardMaterial({color:0x444444})
+);
+road.rotation.x = -Math.PI/2;
+road.position.y = 0.05;
+scene.add(road);
+
+// Coconut trees
+function tree(x,z) {
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(.3,.4,7,8),
+    new THREE.MeshStandardMaterial({color:0x80552d})
+  );
+  trunk.position.set(x,3.5,z);
+  scene.add(trunk);
+
+  const leaves = new THREE.Mesh(
+    new THREE.SphereGeometry(2.5,8,6),
+    new THREE.MeshStandardMaterial({color:0x12652c})
+  );
+  leaves.position.set(x,7.5,z);
+  leaves.scale.y=.5;
+  scene.add(leaves);
+}
+
+for(let i=0;i<25;i++) {
+  tree(-20,-100+i*9);
+  tree(20,-100+i*9);
+}
+
+// Player
+const player = new THREE.Mesh(
+  new THREE.CapsuleGeometry(.6,1.2,4,8),
+  new THREE.MeshStandardMaterial({color:0x2255ff})
+);
+player.position.y=1.2;
+scene.add(player);
+
+camera.position.set(0,5,9);
+camera.lookAt(0,1,0);
+
+// Keyboard movement
+const keys={};
+
+onkeydown=e=>keys[e.key.toLowerCase()]=true;
+onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if(keys.w) player.position.z-=.15;
+  if(keys.s) player.position.z+=.15;
+  if(keys.a) player.position.x-=.15;
+  if(keys.d) player.position.x+=.15;
+
+  camera.position.set(
+    player.position.x,
+    5,
+    player.position.z+9
+  );
+  camera.lookAt(player.position);
+
+  renderer.render(scene,camera);
+}
+
+animate();
+</script>
+</body>
+</html>
+
